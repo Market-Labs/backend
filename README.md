@@ -56,6 +56,47 @@ Para la evaluación con la base compartida se necesita conexión a Internet y **
 
    La raíz `http://localhost:5262/` no tiene página y puede responder **404**; usa `/swagger`. Detén la API con `Ctrl+C`.
 
+### Comprobación en Scalar: registro y producto
+
+Ejecuta la **API en tu computadora** y abre Scalar en http://localhost:5262/scalar/v1. Solo la API y Scalar funcionan en `localhost`: la variable `ConnectionStrings__DefaultConnection` del paso 2 hace que todas las operaciones de datos se conecten a **MySQL remoto de Enzonic**. No se inicia ni se utiliza un servidor MySQL local.
+
+1. Selecciona `POST /api/v1/auth/sign-up` y envía este cuerpo JSON. Usa un correo que todavía no esté registrado:
+
+   ```json
+   {
+     "fullName": "Jhon Doe",
+     "email": "jhon.doe@example.com",
+     "password": "Prueba12345",
+     "organizationName": "Minimarket Ejemplo",
+     "accountType": "minimarket",
+     "acceptedTerms": true
+   }
+   ```
+
+   También puedes usar `"supplier"` como `accountType`. La contraseña debe tener entre 8 y 128 caracteres. Una respuesta **201 Created** incluye `token` y `user`: el backend comprobó el correo y guardó la cuenta en MySQL. Conserva el `token` y el `user.organizationId` de la respuesta. Si el correo ya existe, elige otro; no repitas el registro con el mismo correo.
+
+2. En la autenticación Bearer de Scalar, pega el `token` recibido. Scalar lo enviará en la cabecera `Authorization: Bearer <token>` de las siguientes peticiones protegidas.
+
+3. Selecciona `POST /api/v1/products` y envía:
+
+   ```json
+   {
+     "name": "Manzanas orgánicas de prueba",
+     "category": "Frutas",
+     "description": "Producto creado para comprobar la persistencia.",
+     "expirationDate": "2027-12-31",
+     "quantity": 10,
+     "price": 5.50,
+     "supplierId": null
+   }
+   ```
+
+   Una respuesta **201 Created** devuelve el producto con su ID. El backend también crea un lote inicial de 10 unidades para la organización recién registrada.
+
+4. Comprueba la lectura con `GET /api/v1/products` y `GET /api/v1/minimarkets/{organizationId}/inventory`, reemplazando `{organizationId}` por el valor del registro. El producto y su lote deben aparecer. Si registraste una cuenta de proveedor, usa `GET /api/v1/suppliers/{organizationId}/inventory` para los lotes.
+
+El registro, la creación y la consulta verifican que esta API **escribe y lee en MySQL de Enzonic** mediante `ConnectionStrings__DefaultConnection`. La ruta `/api/v1/health` solo comprueba que la API responde: no consulta la base. En el plan gratuito, Enzonic puede suspender MySQL tras cinco minutos sin conexiones; la primera operación que consulta la base la activa y puede tardar más.
+
 ### Cuentas de evaluación
 
 | Tipo | Correo | Contraseña |
@@ -80,7 +121,7 @@ USE main;
 SELECT MigrationId, ProductVersion FROM __EFMigrationsHistory ORDER BY MigrationId;
 ```
 
-La base compartida ya tiene las cinco migraciones indicadas abajo. **No ejecutes `dotnet ef database update` contra `main` para seguir este inicio rápido.** Ese comando se reserva para crear una base nueva o un entorno de pruebas propio.
+Consulta `__EFMigrationsHistory` para comprobar las migraciones aplicadas en la base compartida. **No ejecutes `dotnet ef database update` contra `main` para seguir este inicio rápido.** Ese comando se reserva para crear una base nueva o un entorno de pruebas propio.
 
 ## Estructura del proyecto
 
@@ -155,8 +196,12 @@ En `marketgo-backend/Migrations` están:
 3. `20261114180000_ReceivePurchaseOrderIntoInventory`
 4. `20261114190000_RouteMessagesBetweenOrganizations`
 5. `20261116090000_AddClientContacts`
+6. `20261117090000_AllowDirectPurchaseOrders`
+7. `20261117110000_ArchiveUnlistedOrganizations`
+8. `20261117120000_AllowExternalClientOrders`
+9. `20261117130000_BackfillInitialInventory`
 
-El historial de estas cinco migraciones se comprobó en la base compartida `main`. Para una **base nueva y aislada**, configura su propia cadena de conexión y ejecuta `dotnet ef database update --project .\marketgo-backend\marketgo-backend.csproj --startup-project .\marketgo-backend\marketgo-backend.csproj --context AppDbContext` con `dotnet-ef` compatible con .NET 10.
+Para una **base nueva y aislada**, configura su propia cadena de conexión y ejecuta `dotnet ef database update --project .\marketgo-backend\marketgo-backend.csproj --startup-project .\marketgo-backend\marketgo-backend.csproj --context AppDbContext` con `dotnet-ef` compatible con .NET 10.
 
 ## Compilación y comprobación
 
@@ -166,7 +211,7 @@ Desde la raíz del repositorio:
 dotnet build .\marketgo-backend.sln
 ```
 
-La ruta `/api/v1/health` indica que el proceso responde. Para comprobar MySQL desde la API, usa `sign-in` con una cuenta de evaluación siguiendo el inicio rápido.
+La ruta `/api/v1/health` indica que el proceso responde. Para comprobar MySQL desde la API, sigue la sección **Comprobación en Scalar: registro y producto**.
 
 ## Resolución rápida de problemas
 
