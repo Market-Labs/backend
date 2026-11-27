@@ -11,6 +11,16 @@ public partial class User : AggregateRoot
     private User() { }
 
     public User(string fullName, string email, string passwordHash, string organizationName, string accountType)
+        : this(fullName, email, passwordHash, organizationName, accountType, Guid.NewGuid(), "owner")
+    {
+        AddDomainEvent(new UserRegisteredEvent(OrganizationId, Email, OrganizationName, AccountType));
+    }
+
+    public static User CreateMember(User admin, string name, string email, string passwordHash, string role) =>
+        new(name, email, passwordHash, admin.OrganizationName, admin.AccountType, admin.OrganizationId, role);
+
+    private User(string fullName, string email, string passwordHash, string organizationName, string accountType,
+        Guid organizationId, string role)
     {
         if (string.IsNullOrWhiteSpace(fullName) || fullName.Trim().Length > 160)
             throw new ArgumentException("Invalid full name.", nameof(fullName));
@@ -26,12 +36,11 @@ public partial class User : AggregateRoot
         Email = email.Trim().ToLowerInvariant();
         NormalizedEmail = Email.ToUpperInvariant();
         PasswordHash = passwordHash;
-        OrganizationId = Guid.NewGuid();
+        OrganizationId = organizationId;
         OrganizationName = organizationName.Trim();
         AccountType = accountType;
-        Role = "owner";
+        Role = role;
         IsActive = true;
-        AddDomainEvent(new UserRegisteredEvent(OrganizationId, Email, OrganizationName, AccountType));
     }
 
     public UserId Id { get; private set; }
@@ -51,6 +60,12 @@ public partial class User : AggregateRoot
         if (string.IsNullOrWhiteSpace(name) || name.Trim().Length > 160) throw new ArgumentException("Invalid full name.");
         FullName = name.Trim();
         return this;
+    }
+
+    public void UpdateMembership(string role, bool active)
+    {
+        Role = role;
+        IsActive = active;
     }
 
     public void RecordSignIn(DateTimeOffset at) => LastSignedInAt = at;
