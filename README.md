@@ -33,7 +33,7 @@ Para la evaluación con la base compartida se necesita conexión a Internet y **
 2. En **la misma terminal**, configura la base de evaluación y una clave JWT local:
 
    ```powershell
-   $env:ConnectionStrings__DefaultConnection = 'Server=marketgo-sql-8t32nr.db.enzonic.com;Port=3306;Database=main;User=u_tqm3lqtnsl.marketgo-sql-8t32nr;Password=sqP81Ha6YWcwkaKtDwRc0A0Q5KwwVcpK;SslMode=Required'
+   $env:ConnectionStrings__DefaultConnection = 'Server=marketgo-sql-8t32nr.db.enzonic.com;Port=3306;Database=main;User=u_tqm3lqtnsl.marketgo-sql-8t32nr;Password=taJkFn8Tak2d2QneiVN7tAppU3FuMEhb;SslMode=Required'
    $env:TokenSettings__Secret = ([guid]::NewGuid().ToString('N') + [guid]::NewGuid().ToString('N'))
    ```
 
