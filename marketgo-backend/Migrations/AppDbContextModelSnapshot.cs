@@ -670,6 +670,7 @@ namespace marketgo_backend.Migrations
                     b.Property<string>("Phone").IsRequired().HasMaxLength(40).HasColumnType("varchar(40)").HasColumnName("phone");
                     b.Property<string>("Address").IsRequired().HasMaxLength(250).HasColumnType("varchar(250)").HasColumnName("address");
                     b.Property<string>("District").IsRequired().HasMaxLength(120).HasColumnType("varchar(120)").HasColumnName("district");
+                    b.Property<bool>("IsInactive").ValueGeneratedOnAdd().HasColumnType("tinyint(1)").HasDefaultValue(false).HasColumnName("is_inactive");
                     b.HasKey("Id").HasName("p_k_client_contacts");
                     b.HasIndex("SupplierOrganizationId").HasDatabaseName("i_x_client_contacts_supplier_organization_id");
                     b.ToTable("client_contacts", (string)null);

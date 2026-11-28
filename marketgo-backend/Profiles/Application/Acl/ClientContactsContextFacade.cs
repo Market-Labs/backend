@@ -10,5 +10,5 @@ public sealed class ClientContactsContextFacade(AppDbContext context) : IClientC
     public Task<ClientContact?> FetchForSupplierAsync(Guid contactId, Guid supplierOrganizationId,
         CancellationToken cancellationToken) =>
         context.Set<ClientContact>().AsNoTracking().FirstOrDefaultAsync(contact =>
-            contact.Id == contactId && contact.SupplierOrganizationId == supplierOrganizationId, cancellationToken);
+            !contact.IsInactive && contact.Id == contactId && contact.SupplierOrganizationId == supplierOrganizationId, cancellationToken);
 }

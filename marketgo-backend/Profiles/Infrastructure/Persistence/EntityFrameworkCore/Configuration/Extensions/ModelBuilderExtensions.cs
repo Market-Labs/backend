@@ -26,6 +26,7 @@ public static class ModelBuilderExtensions
         builder.Entity<Profile>().Property(profile => profile.CoverageArea).HasMaxLength(160);
         builder.Entity<Profile>().Ignore(profile => profile.DomainEvents);
         var client = builder.Entity<ClientContact>();
+        client.Property(contact => contact.IsInactive).HasDefaultValue(false);
         client.ToTable("client_contacts");
         client.HasKey(contact => contact.Id);
         client.HasIndex(contact => contact.SupplierOrganizationId);

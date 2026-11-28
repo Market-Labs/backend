@@ -21,7 +21,7 @@ public sealed class ClientContactsController(AppDbContext context, IUnitOfWork u
     {
         if (!CanAccess(organizationId)) return StatusCode(StatusCodes.Status403Forbidden);
         return Ok(await context.Set<ClientContact>().AsNoTracking()
-            .Where(contact => contact.SupplierOrganizationId == organizationId)
+            .Where(contact => contact.SupplierOrganizationId == organizationId && !contact.IsInactive)
             .OrderBy(contact => contact.BusinessName).ToListAsync(ct));
     }
 
@@ -49,13 +49,25 @@ public sealed class ClientContactsController(AppDbContext context, IUnitOfWork u
         return contact is null ? NotFound() : Ok(contact);
     }
 
+    [HttpPost("{id:guid}/deactivate")]
+    public async Task<IActionResult> Deactivate(Guid organizationId, Guid id, CancellationToken ct)
+    {
+        if (!CanAccess(organizationId)) return StatusCode(StatusCodes.Status403Forbidden);
+        var contact = await context.Set<ClientContact>().AsTracking()
+            .FirstOrDefaultAsync(item => item.Id == id && item.SupplierOrganizationId == organizationId, ct);
+        if (contact is null) return NotFound();
+        contact.Deactivate();
+        await unitOfWork.CompleteAsync(ct);
+        return NoContent();
+    }
+
     [HttpPatch("{id:guid}")]
     public async Task<IActionResult> Update(Guid organizationId, Guid id, ClientContactInput input, CancellationToken ct)
     {
         if (!CanAccess(organizationId)) return StatusCode(StatusCodes.Status403Forbidden);
         var contact = await context.Set<ClientContact>()
             .FirstOrDefaultAsync(item => item.Id == id && item.SupplierOrganizationId == organizationId, ct);
-        if (contact is null) return NotFound();
+        if (contact is null || contact.IsInactive) return NotFound();
         try
         {
             contact.Update(input.BusinessName, input.Email, input.Phone, input.Address, input.District);

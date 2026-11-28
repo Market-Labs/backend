@@ -22,6 +22,9 @@ public sealed class ClientContact
     public string Address { get; private set; } = string.Empty;
     public string District { get; private set; } = string.Empty;
 
+    public bool IsInactive { get; private set; }
+    public void Deactivate() => IsInactive = true;
+
     public void Update(string businessName, string email, string phone, string address, string district)
     {
         if (string.IsNullOrWhiteSpace(businessName) || businessName.Trim().Length > 160 ||
