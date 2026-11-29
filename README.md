@@ -7,7 +7,7 @@ API REST de MarketGo desarrollada con **ASP.NET Core 10**, **Entity Framework Co
 - Landing page: https://landing-page-acme-758f.vercel.app/
 - Repositorio: https://github.com/Market-Labs/backend
 
-## Tecnologías y requisitos
+## Tecnologías y requisitos 
 
 | Componente | Uso |
 | --- | --- |
