@@ -167,3 +167,95 @@ La ruta `/api/v1/health` indica que el proceso responde. Para comprobar MySQL de
 | API responde 401 | Regístrate y usa el `token` recibido en la autenticación Bearer de Scalar |
 | API responde 403 | Comprueba el tipo de cuenta y que el `organizationId` de la ruta sea el del usuario |
 | Error de conexión MySQL | Comprueba host, puerto, usuario completo, base `main`, contraseña y SSL Required |
+
+
+
+==================================
+
+# Inicio rápido del backend MarketGo en macOS
+
+## 1. Verificar la versión de .NET
+
+Desde la terminal de Rider, ejecuta:
+
+```bash
+dotnet --version
+```
+
+Debe aparecer una versión `10.x.x`.
+
+## 2. Configurar la conexión a Enzonic
+
+En macOS, utiliza `export` en lugar de `$env:`.
+
+```bash
+export ConnectionStrings__DefaultConnection='Server=marketgo-sql-8t32nr.db.enzonic.com;Port=3306;Database=main;User=u_tqm3lqtnsl.marketgo-sql-8t32nr;Password=TU_PASSWORD;SslMode=Required'
+```
+
+Reemplaza `TU_PASSWORD` por la contraseña de Enzonic.
+
+Luego, genera automáticamente la clave JWT:
+
+```bash
+export TokenSettings__Secret="$(openssl rand -hex 32)"
+```
+
+## 3. Restaurar las dependencias
+
+```bash
+dotnet restore ./marketgo-backend.sln
+```
+
+## 4. Ejecutar el backend
+
+```bash
+dotnet run --project ./marketgo-backend/marketgo-backend.csproj --launch-profile http
+```
+
+Debería aparecer:
+
+```plaintext
+Now listening on: http://localhost:5262
+Application started.
+```
+
+## 5. Ingresar al backend
+
+| Servicio | Enlace |
+| --- | --- |
+| Scalar | [Abrir Scalar](http://localhost:5262/scalar/v1) |
+| Health | [Verificar estado del backend](http://localhost:5262/api/v1/health) |
+| Enzonic | [Administrar base de datos](https://databases.enzonic.com/databases/01m7cr20728r84jnh69x8t32nr) |
+
+## 6. Verificar la conexión con Enzonic
+
+Si la API inicia, pero no puedes consultar productos o
+registrar usuarios, comprueba la conectividad con el
+servidor MySQL remoto:
+
+```bash
+nc -vz marketgo-sql-8t32nr.db.enzonic.com 3306
+```
+
+## 7. Diferencias entre Windows y macOS
+
+| Windows (PowerShell) | macOS (Bash/zsh) |
+| --- | --- |
+| `$env:VARIABLE = 'valor'` | `export VARIABLE='valor'` |
+| `.\marketgo-backend` | `./marketgo-backend` |
+| `[guid]::NewGuid()` | `openssl rand -hex 32` |
+
+## 8. Consideraciones importantes
+
+- Ejecutar todos los comandos desde la raíz del repositorio.
+- Utilizar la misma terminal durante todo el procedimiento.
+- Si se abre una nueva terminal, volver a configurar las
+  variables de entorno del paso 2.
+- No es necesario instalar un servidor MySQL local.
+- Enzonic aloja la base de datos MySQL remota.
+- El backend C# y Scalar se ejecutan localmente.
+- La ruta raíz `http://localhost:5262/` puede devolver 404.
+- No publicar las credenciales de Enzonic en GitHub.
+- Cambiar la contraseña si ha sido expuesta.
+- Para detener el backend, presionar `Ctrl+C`.
+  
